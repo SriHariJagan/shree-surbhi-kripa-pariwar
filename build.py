@@ -34,6 +34,13 @@ PAGE_FILES = [
     ("donate", "donate.html"),
     ("contact", "contact.html"),
 ]
+
+# One local landing page per Gurugram outreach area, in both languages.
+LOCATION_SLUGS = [
+    re.sub(r"[^a-z0-9]+", "-", query.split(",")[0].lower()).strip("-")
+    for _, query in content_en.GLOBAL["areas"]
+]
+PAGE_FILES += [(f"katha-{slug}", f"katha-{slug}.html") for slug in LOCATION_SLUGS]
 PAGE_BY_KEY = dict(PAGE_FILES)
 
 LANGS = {
@@ -106,6 +113,12 @@ def switch_url(lang: str, page_key: str) -> str:
     return base
 
 
+def page_url(lang: str, page_key: str) -> str:
+    """Absolute canonical URL for a page in one language."""
+    filename = PAGE_BY_KEY.get(page_key, "index.html")
+    return SITE_URL + ("hi/" if lang == "hi" else "") + filename
+
+
 def maps_url(query: str) -> str:
     """Public Google Maps search/directions link for an address or area."""
     return "https://www.google.com/maps/search/?api=1&query=" + urllib.parse.quote_plus(
@@ -113,24 +126,30 @@ def maps_url(query: str) -> str:
     )
 
 
+def whatsapp_share_url(text: str) -> str:
+    """Shareable WhatsApp link carrying a pre-written invitation."""
+    return "https://wa.me/?text=" + urllib.parse.quote(text)
+
+
 def area_slug(query: str) -> str:
     """Stable, language-neutral anchor for an outreach area."""
     return re.sub(r"[^a-z0-9]+", "-", query.split(",")[0].lower()).strip("-")
 
 
-def area_chips(lang: str, g: dict, cls: str = "") -> str:
-    """Linked location chips shared by the event, contact and footer sections."""
+def area_chips(lang: str, g: dict, cls: str = "", exclude: str | None = None) -> str:
+    """Location chips that link to each area's local landing page."""
     items = "".join(
-        f'<li id="{area_slug(query)}"><a class="area-chip" href="{maps_url(query)}" target="_blank" rel="noopener noreferrer" data-area="{e(label)}">{label}<span aria-hidden="true">↗</span></a></li>'
+        f'<li id="{area_slug(query)}"><a class="area-chip" href="{href(lang, f"katha-{area_slug(query)}")}" data-area="{e(label)}">{label}<span aria-hidden="true">→</span></a></li>'
         for label, query in g["areas"]
+        if area_slug(query) != exclude
     )
     return f'<ul class="area-chips {cls}">{items}</ul>'
 
 
-def area_links(g: dict) -> str:
+def area_links(lang: str, g: dict) -> str:
     """Compact location links for the footer."""
     return " · ".join(
-        f'<a href="{maps_url(query)}" target="_blank" rel="noopener noreferrer" data-area="{e(label)}">{label}</a>'
+        f'<a href="{href(lang, f"katha-{area_slug(query)}")}" data-area="{e(label)}">{label}</a>'
         for label, query in g["areas"]
     )
 
@@ -324,7 +343,74 @@ def head(lang: str, page_key: str, title: str, description: str, g: dict) -> str
                 },
             }
         )
+    if page_key.startswith("katha-"):
+        slug = page_key[len("katha-") :]
+        loc = LANGS[lang]["content"].PAGES["locations"][slug]
+        event = LANGS[lang]["content"].PAGES["home"]["event"]
+        canonical = page_url(lang, page_key)
+        schemas.append(
+            {
+                "@context": "https://schema.org",
+                "@type": "Event",
+                "name": f"{event['schema_name']} — {loc['area']}",
+                "description": loc["intro"],
+                "startDate": event["start"],
+                "endDate": event["end"],
+                "eventStatus": "https://schema.org/EventScheduled",
+                "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+                "url": canonical,
+                "image": [SITE_URL + "assets/images/event-katha-1204.webp"],
+                "location": {
+                    "@type": "Place",
+                    "name": "Shree Krishna Mandir",
+                    "address": {
+                        "@type": "PostalAddress",
+                        "streetAddress": "Sector 10A",
+                        "addressLocality": "Gurugram",
+                        "addressRegion": "Haryana",
+                        "addressCountry": "IN",
+                    },
+                },
+                "performer": {"@type": "Person", "name": g["founder_name"]},
+                "organizer": {
+                    "@type": "Organization",
+                    "name": g["name"],
+                    "url": SITE_URL,
+                },
+                "areaServed": {"@type": "Place", "name": loc["area"]},
+                "offers": {
+                    "@type": "Offer",
+                    "price": "0",
+                    "priceCurrency": "INR",
+                    "availability": "https://schema.org/InStock",
+                    "url": canonical,
+                },
+            }
+        )
+        schemas.append(
+            {
+                "@context": "https://schema.org",
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": g["nav"]["home"],
+                        "item": SITE_URL,
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": loc["area"],
+                        "item": canonical,
+                    },
+                ],
+            }
+        )
     schema_json = json.dumps(schemas, ensure_ascii=False)
+    canonical = page_url(lang, page_key)
+    en_url = page_url("en", page_key)
+    hi_url = page_url("hi", page_key)
     return f"""<!DOCTYPE html>
 <html lang="{LANGS[lang]['html_lang']}" class="no-js">
 <head>
@@ -335,10 +421,18 @@ def head(lang: str, page_key: str, title: str, description: str, g: dict) -> str
 <meta name="description" content="{e(description)}">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#210606">
+<link rel="canonical" href="{canonical}">
+<link rel="alternate" hreflang="en" href="{en_url}">
+<link rel="alternate" hreflang="hi" href="{hi_url}">
+<link rel="alternate" hreflang="x-default" href="{en_url}">
+<meta name="geo.region" content="IN-HR">
+<meta name="geo.placename" content="Gurugram">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{e(g['name'])}">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(description)}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:image" content="{SITE_URL}assets/images/event-katha-1204.webp">
 <meta property="og:locale" content="{LANGS[lang]['locale']}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{prefix}assets/brand/favicon.ico" sizes="any">
@@ -497,7 +591,7 @@ def footer(lang: str, g: dict) -> str:
 </div>
 </div>
 <div class="container footer__areas">
-<span>{g['footer_areas_label']}</span> {area_links(g)}
+<span>{g['footer_areas_label']}</span> {area_links(lang, g)}
 </div>
 <div class="container footer__bottom">
 <span>{g['footer_rights']}</span>
@@ -1572,6 +1666,85 @@ def build_contact(lang: str) -> str:
     return shell(lang, "contact", p["meta_title"], p["meta_desc"], body)
 
 
+def build_location(lang: str, slug: str) -> str:
+    """Local Bhagwat Katha landing page for one Gurugram outreach area."""
+    g = LANGS[lang]["content"].GLOBAL
+    pages = LANGS[lang]["content"].PAGES
+    lp = g["location_page"]
+    loc = pages["locations"][slug]
+    event = pages["home"]["event"]
+    area = loc["area"]
+    page_key = f"katha-{slug}"
+    venue_url = maps_url(lp["venue"])
+    canonical = page_url(lang, page_key)
+    share_url = whatsapp_share_url(lp["share_message"].format(area=area, url=canonical))
+    phone = event["phones"][0]
+    facts = "".join(
+        f'<div class="katha-fact"><dt>{label}</dt><dd>{value}</dd></div>'
+        for label, value in event["facts"]
+    )
+    body = f"""<section class="page-hero katha-hero grain">
+<div class="container page-hero__grid">
+<div class="reveal">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<a href="{href(lang, 'home')}">{g['nav']['home']}</a><span aria-hidden="true">/</span><a href="{href(lang, 'home')}#katha">{event['eyebrow']}</a><span aria-hidden="true">/</span><span aria-current="page">{area}</span>
+</nav>
+<p class="eyebrow eyebrow--light">{lp['eyebrow']}</p>
+<h1>{loc['hero_title']}</h1>
+<p class="page-hero__lede">{loc['intro']}</p>
+<div class="katha-hero__actions">
+<a class="btn btn--primary" href="{venue_url}" target="_blank" rel="noopener noreferrer">{lp['directions']} <span class="btn__arrow" aria-hidden="true">→</span></a>
+<a class="btn btn--ghost" href="{share_url}" target="_blank" rel="noopener noreferrer">{lp['share_cta']}</a>
+</div>
+<p class="katha-hero__call"><span>{lp['call']}</span> <a href="{tel_href(phone)}">{phone}</a></p>
+</div>
+<figure class="page-hero__figure reveal reveal--delay-1">
+<div class="arch">{img('event-katha', event['poster_alt'], lang, '(max-width: 760px) 90vw, 430px', cls='arch__img', priority=True)}</div>
+<figcaption class="page-hero__caption">{lp['when']} · {lp['time']}</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="section katha-plan grain">
+<div class="container katha-plan__grid">
+<div class="katha-plan__copy reveal">
+<p class="eyebrow">{lp['plan_title']}</p>
+<h2>{lp['invite_title'].format(area=area)}</h2>
+<p class="body-copy">{lp['body']}</p>
+<p class="katha-plan__note">{lp['route_note'].format(area=area)}</p>
+<div class="katha-plan__actions">
+<a class="btn btn--dark" href="{venue_url}" target="_blank" rel="noopener noreferrer">{lp['directions']} <span class="btn__arrow" aria-hidden="true">→</span></a>
+<a class="link-arrow" href="{share_url}" target="_blank" rel="noopener noreferrer">{lp['share_cta']}</a>
+</div>
+</div>
+<dl class="katha-facts reveal reveal--delay-1">{facts}</dl>
+</div>
+</section>
+
+<section class="section section--maroon grain cta-band katha-spotlight">
+<div class="container--narrow reveal">
+<p class="eyebrow eyebrow--light">{event['eyebrow']}</p>
+<h2 class="katha-spotlight__title">{event['title']}</h2>
+<p class="body-copy">{event['body']}</p>
+<div class="cta-band__actions">
+<a class="btn btn--primary" href="{href(lang, 'home')}#katha">{lp['back']} <span class="btn__arrow" aria-hidden="true">→</span></a>
+<a class="btn btn--ghost" href="{share_url}" target="_blank" rel="noopener noreferrer">{lp['share_cta']}</a>
+</div>
+</div>
+</section>
+
+<section class="section katha-other">
+<div class="container">
+<div class="values__head reveal">
+<div><p class="eyebrow">{lp['other_eyebrow']}</p><h2>{lp['other_title']}</h2></div>
+<p class="body-copy">{lp['other_body']}</p>
+</div>
+{area_chips(lang, g, 'area-chips--wide', exclude=slug)}
+</div>
+</section>"""
+    return shell(lang, page_key, loc["meta_title"], loc["meta_desc"], body)
+
+
 BUILDERS = {
     "home": build_home,
     "about": build_about,
@@ -1606,16 +1779,37 @@ def validate() -> None:
         raise SystemExit(1)
 
 
+def write_seo_files() -> None:
+    """Sitemap covering every page in both languages, plus robots.txt."""
+    urls = []
+    for key, _filename in PAGE_FILES:
+        for lang in ("en", "hi"):
+            urls.append(page_url(lang, key))
+    entries = "".join(f"<url><loc>{url}</loc></url>" for url in urls)
+    sitemap = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        f"{entries}</urlset>\n"
+    )
+    (ROOT / "sitemap.xml").write_text(sitemap, encoding="utf-8")
+    robots = f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n"
+    (ROOT / "robots.txt").write_text(robots, encoding="utf-8")
+
+
 def main() -> None:
     validate()
     for lang, config in LANGS.items():
         out_dir: Path = config["dir"]
         out_dir.mkdir(parents=True, exist_ok=True)
         for page_key, filename in PAGE_FILES:
-            page = BUILDERS[page_key](lang)
+            if page_key.startswith("katha-"):
+                page = build_location(lang, page_key[len("katha-") :])
+            else:
+                page = BUILDERS[page_key](lang)
             (out_dir / filename).write_text(page, encoding="utf-8")
             print(f"  · {lang}/{filename}")
-    print(f"Built {len(PAGE_FILES) * len(LANGS)} pages.")
+    write_seo_files()
+    print(f"Built {len(PAGE_FILES) * len(LANGS)} pages + sitemap.xml + robots.txt.")
 
 
 if __name__ == "__main__":

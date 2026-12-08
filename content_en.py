@@ -105,6 +105,25 @@ GLOBAL = {
     "areas_link": "Get directions",
     "venue_directions": "Directions to Shree Krishna Mandir",
     "footer_areas_label": "Reaching devotees in",
+    "location_page": {
+        "eyebrow": "Bhagwat Katha · Gurugram",
+        "invite_title": "You are invited from {area}.",
+        "when": "12–19 December 2026",
+        "time": "2:00 PM – 5:00 PM daily",
+        "venue": "Shree Krishna Mandir, Sector 10A, Gurugram",
+        "body": "The katha runs daily from 2:00 PM to 5:00 PM. Entry is free and open to everyone. For help with directions, or to bring a group from your area, call the event helpline.",
+        "directions": "Get live directions",
+        "share_cta": "Share on WhatsApp",
+        "share_message": "Bhagwat Katha near {area} — 12–19 Dec 2026, 2–5 PM, Shree Krishna Mandir, Sector 10A, Gurugram. Details: {url}",
+        "call": "Call the helpline",
+        "other_eyebrow": "Nearby Areas",
+        "other_title": "Katha near other areas.",
+        "other_body": "Invite a neighbour from another part of Gurugram. Every area has its own page with directions and event details.",
+        "back": "Back to the Bhagwat Katha",
+        "plan_title": "Plan your visit",
+        "route_note": "Use the live map for the easiest route from {area} to the venue. Parking and access help are available at the mandir.",
+        "hero_alt": "Acharya Manish Hari Ji with community members and sadhus at an outdoor gathering.",
+    },
 }
 
 PAGES = {}
@@ -989,5 +1008,75 @@ PAGES["contact"] = {
         "submit": "Send invitation",
         "success": "Thank you. Your invitation has reached our team. We will review it and contact you within 3–5 working days.",
         "note": "Submitting an invitation does not confirm Acharya Ji's availability. Our team will discuss dates, travel, and arrangements with you personally.",
+    },
+}
+
+# ---------------------------------------------------------------------------
+# LOCAL KATHA LANDING PAGES (one per Gurugram outreach area)
+# ---------------------------------------------------------------------------
+PAGES["locations"] = {
+    "palam-vihar": {
+        "area": "Palam Vihar",
+        "map_query": "Palam Vihar, Gurugram, Haryana",
+        "hero_title": "Bhagwat Katha near Palam Vihar.",
+        "meta_title": "Bhagwat Katha near Palam Vihar, Gurugram | 12–19 Dec 2026",
+        "meta_desc": "Coming from Palam Vihar? Join Shree Surbhi Kripa Pariwar's Bhagwat Katha at Shree Krishna Mandir, Sector 10A, Gurugram. 12–19 Dec 2026, 2–5 PM. Free entry.",
+        "intro": "If you are coming from Palam Vihar, you are warmly invited to join the Bhagwat Katha at Shree Krishna Mandir, Sector 10A. Bring your family and neighbours — the venue is a short drive from the Palam Vihar side of the city, and there is no charge to attend.",
+    },
+    "honda-chowk": {
+        "area": "Honda Chowk",
+        "map_query": "Honda Chowk, Gurugram, Haryana",
+        "hero_title": "Bhagwat Katha near Honda Chowk.",
+        "meta_title": "Bhagwat Katha near Honda Chowk, Gurugram | 12–19 Dec 2026",
+        "meta_desc": "Coming from Honda Chowk? Join the Bhagwat Katha at Shree Krishna Mandir, Sector 10A, Gurugram. 12–19 December 2026, 2–5 PM daily. Free entry, all welcome.",
+        "intro": "For devotees around Honda Chowk, the Bhagwat Katha is easy to reach via Gurugram's main roads. Join us for an afternoon of katha, bhakti and satsang with Gopremi Acharya Manish Hari Ji — and bring a friend from your neighbourhood.",
+    },
+    "rajeev-chowk": {
+        "area": "Rajeev Chowk",
+        "map_query": "Rajeev Chowk, Gurugram, Haryana",
+        "hero_title": "Bhagwat Katha near Rajeev Chowk.",
+        "meta_title": "Bhagwat Katha near Rajeev Chowk, Gurugram | 12–19 Dec 2026",
+        "meta_desc": "Coming from Rajeev Chowk? Join the Bhagwat Katha at Shree Krishna Mandir, Sector 10A, Gurugram. 12–19 December 2026, 2–5 PM daily. Free entry, all welcome.",
+        "intro": "Rajeev Chowk is one of the city's busiest junctions, and the katha is a quiet place to pause nearby. Come with your family for darshan, satsang and prasad, and carry the invitation back to your street.",
+    },
+    "sector-89": {
+        "area": "Sector 89, Manesar",
+        "map_query": "Sector 89, Manesar, Gurugram, Haryana",
+        "hero_title": "Bhagwat Katha near Sector 89, Manesar.",
+        "meta_title": "Bhagwat Katha near Sector 89, Manesar | 12–19 Dec 2026",
+        "meta_desc": "Travelling from Sector 89, Manesar? Join the Bhagwat Katha at Shree Krishna Mandir, Sector 10A, Gurugram. 12–19 December 2026, 2–5 PM daily. Free entry.",
+        "intro": "If you are travelling from Sector 89, Manesar, plan an afternoon at the katha in Sector 10A. The drive into Gurugram is straightforward, and the live map link below will guide you from your society gate to the mandir.",
+    },
+    "gurugram-bus-stand": {
+        "area": "Bus Stand Gurugram",
+        "map_query": "Gurugram Bus Stand, Gurugram, Haryana",
+        "hero_title": "Bhagwat Katha near Gurugram Bus Stand.",
+        "meta_title": "Bhagwat Katha near Gurugram Bus Stand | 12–19 Dec 2026",
+        "meta_desc": "Coming from Gurugram Bus Stand? Join the Bhagwat Katha at Shree Krishna Mandir, Sector 10A. 12–19 December 2026, 2–5 PM daily. Free entry, all welcome.",
+        "intro": "Coming from the Gurugram Bus Stand? The katha venue in Sector 10A is a short auto or cab ride away. Join us after work, or bring the family for the afternoon session — everyone is welcome, and entry is free.",
+    },
+    "sector-29": {
+        "area": "Sector 29",
+        "map_query": "Sector 29, Gurugram, Haryana",
+        "hero_title": "Bhagwat Katha near Sector 29.",
+        "meta_title": "Bhagwat Katha near Sector 29, Gurugram | 12–19 Dec 2026",
+        "meta_desc": "Coming from Sector 29? Join the Bhagwat Katha at Shree Krishna Mandir, Sector 10A, Gurugram. 12–19 December 2026, 2–5 PM daily. Free entry, all welcome.",
+        "intro": "Sector 29 sits close to the heart of Gurugram's leisure district, and the katha at Sector 10A is just a short drive away. Make an afternoon of it — katha, bhakti and community, with prasad shared after the session.",
+    },
+    "subhash-chowk": {
+        "area": "Subhash Chowk",
+        "map_query": "Subhash Chowk, Gurugram, Haryana",
+        "hero_title": "Bhagwat Katha near Subhash Chowk.",
+        "meta_title": "Bhagwat Katha near Subhash Chowk, Gurugram | 12–19 Dec 2026",
+        "meta_desc": "Coming from Subhash Chowk? Join the Bhagwat Katha at Shree Krishna Mandir, Sector 10A, Gurugram. 12–19 December 2026, 2–5 PM daily. Free entry, all welcome.",
+        "intro": "For families around Subhash Chowk, the Bhagwat Katha is a nearby opportunity to sit together in satsang. There is no charge to attend, and children are welcome with their parents — come as you are.",
+    },
+    "iffco-chowk": {
+        "area": "IFFCO Chowk",
+        "map_query": "IFFCO Chowk, Gurugram, Haryana",
+        "hero_title": "Bhagwat Katha near IFFCO Chowk.",
+        "meta_title": "Bhagwat Katha near IFFCO Chowk, Gurugram | 12–19 Dec 2026",
+        "meta_desc": "Coming from IFFCO Chowk? Join the Bhagwat Katha at Shree Krishna Mandir, Sector 10A, Gurugram. 12–19 December 2026, 2–5 PM daily. Free entry, all welcome.",
+        "intro": "IFFCO Chowk is one of the easiest landmarks to start from. Head towards Sector 10A for the Bhagwat Katha — an afternoon of katha, bhajan and community with Acharya Manish Hari Ji and the pariwar.",
     },
 }

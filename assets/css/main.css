@@ -920,6 +920,110 @@ html[lang="hi"] .event__poster figcaption { letter-spacing: .02em; text-transfor
 html[lang="hi"] .area-chip { font-size: .82rem; letter-spacing: 0; }
 .area-chips--wide { margin-top: 26px; }
 
+/* ---- Local Katha landing pages ----------------------------------------- */
+.katha-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.katha-hero__call {
+  margin-top: 16px;
+  font-size: .74rem;
+  letter-spacing: .02em;
+  color: color-mix(in srgb, var(--color-paper-raised) 60%, transparent);
+}
+.katha-hero__call > span {
+  font-size: .58rem;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--color-gold-soft);
+  margin-right: 6px;
+}
+.katha-hero__call a { color: var(--color-marigold); }
+html[lang="hi"] .katha-hero__call > span { letter-spacing: .02em; text-transform: none; font-size: .72rem; }
+
+.katha-plan {
+  background:
+    radial-gradient(circle at 10% 6%, var(--gold-wash), transparent 46%),
+    var(--color-paper-warm);
+}
+.katha-plan__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  gap: clamp(30px, 4.6vw, 64px);
+  align-items: center;
+}
+.katha-plan__copy h2 {
+  margin-top: 8px;
+  max-width: 18ch;
+  font-size: var(--step-3);
+  line-height: 1.12;
+  color: var(--color-maroon);
+  text-wrap: balance;
+}
+html[lang="hi"] .katha-plan__copy h2 { font-family: var(--font-hindi); line-height: 1.32; }
+.katha-plan__copy .body-copy { margin-top: 16px; max-width: 54ch; }
+.katha-plan__note {
+  margin-top: 16px;
+  max-width: 54ch;
+  padding-left: 14px;
+  border-left: 2px solid var(--line-gold);
+  font-size: .84rem;
+  line-height: 1.7;
+  color: var(--color-ink-muted);
+}
+.katha-plan__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin-top: 26px;
+}
+.katha-facts {
+  display: grid;
+  gap: 0;
+  padding: clamp(24px, 3.6vw, 38px);
+  background: color-mix(in srgb, var(--color-paper) 92%, transparent);
+  border: 1px solid var(--line-gold);
+  border-radius: 4px;
+  box-shadow: var(--shadow-card);
+}
+.katha-fact {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line-gold);
+}
+.katha-fact:first-child { padding-top: 0; }
+.katha-fact:last-child { padding-bottom: 0; border-bottom: 0; }
+.katha-fact dt {
+  font-size: .58rem;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--color-ink-faint);
+}
+html[lang="hi"] .katha-fact dt { letter-spacing: .02em; text-transform: none; font-size: .72rem; }
+.katha-fact dd {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.35;
+  color: var(--color-maroon);
+}
+html[lang="hi"] .katha-fact dd { font-family: var(--font-hindi); font-size: 1.02rem; }
+.katha-spotlight__title { font-size: var(--step-3); line-height: 1.15; }
+html[lang="hi"] .katha-spotlight__title { font-family: var(--font-hindi); line-height: 1.34; font-size: var(--step-3); }
+.katha-other { background: var(--color-paper-warm); border-top: 1px solid var(--line-gold); }
+
+@media (max-width: 860px) {
+  .katha-plan__grid { grid-template-columns: 1fr; gap: 30px; }
+}
+@media (max-width: 560px) {
+  .katha-hero__actions .btn { width: 100%; justify-content: center; }
+  .katha-plan__actions { gap: 14px; }
+}
+
 /* ---- Manifesto ---------------------------------------------------------- */
 .manifesto { position: relative; }
 .manifesto__grid {
