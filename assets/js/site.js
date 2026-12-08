@@ -9,6 +9,70 @@
 
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ---- Analytics: push useful events to GTM --------------------------- */
+  window.dataLayer = window.dataLayer || [];
+
+  function track(name, params) {
+    var payload = { event: name };
+    if (params) {
+      Object.keys(params).forEach(function (key) {
+        if (params[key] !== undefined && params[key] !== null && params[key] !== "") {
+          payload[key] = params[key];
+        }
+      });
+    }
+    window.dataLayer.push(payload);
+  }
+
+  var campaign = {};
+  try {
+    var query = new URLSearchParams(window.location.search);
+    ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach(function (key) {
+      var value = query.get(key);
+      if (value) campaign[key] = value;
+    });
+    if (Object.keys(campaign).length) {
+      sessionStorage.setItem("skp_campaign", JSON.stringify(campaign));
+    } else {
+      var saved = sessionStorage.getItem("skp_campaign");
+      if (saved) campaign = JSON.parse(saved) || {};
+    }
+  } catch (error) { /* storage may be unavailable */ }
+
+  if (Object.keys(campaign).length) track("campaign_landing", campaign);
+
+  document.addEventListener("click", function (event) {
+    var link = event.target.closest("a");
+    if (!link) return;
+    var href = link.getAttribute("href") || "";
+    var area = link.getAttribute("data-area") || "";
+    if (href.indexOf("tel:") === 0) {
+      track("phone_click", { phone: href.replace("tel:", ""), area: area, page: window.location.pathname });
+    } else if (href.indexOf("wa.me") !== -1 || href.indexOf("whatsapp") !== -1) {
+      track("whatsapp_click", { area: area, page: window.location.pathname });
+    } else if (href.indexOf("upi:") === 0) {
+      track("donate_click", { method: "upi", page: window.location.pathname });
+    } else if (href.indexOf("google.com/maps") !== -1) {
+      track("directions_click", { area: area, page: window.location.pathname });
+    } else if (href.indexOf("youtube.com") !== -1 || href.indexOf("instagram.com") !== -1 || href.indexOf("facebook.com") !== -1) {
+      track("social_click", {
+        network: href.indexOf("youtube") !== -1 ? "youtube" : (href.indexOf("instagram") !== -1 ? "instagram" : "facebook"),
+        page: window.location.pathname
+      });
+    }
+  });
+
+  document.addEventListener("click", function (event) {
+    var item = event.target.closest(".gallery-item");
+    if (!item) return;
+    track("gallery_open", { caption: item.getAttribute("data-caption") || "", category: item.getAttribute("data-cat") || "" });
+  });
+
+  document.addEventListener("click", function (event) {
+    if (!event.target.closest("[data-copy]")) return;
+    track("copy_payment_details", { page: window.location.pathname });
+  });
+
   /* ---- Sticky header -------------------------------------------------- */
   var header = document.querySelector("[data-header]");
   function onScroll() {
@@ -251,6 +315,10 @@
     var form = event.target.closest("form[data-form]");
     if (!form) return;
     event.preventDefault();
+    track("form_submit", {
+      form: form.getAttribute("data-form") || "form",
+      subject: form.getAttribute("data-subject") || ""
+    });
 
     var data = new FormData(form);
     var lines = [];

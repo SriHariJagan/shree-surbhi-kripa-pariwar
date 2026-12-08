@@ -59,6 +59,23 @@ LANGS = {
 
 NAV_KEYS = ["about", "seva", "gallery", "press", "contact"]
 
+SITE_URL = "https://surbhikripapariwar.com/"
+
+# Google Tag Manager container. The head/body snippets are injected into every
+# generated page so all English and Hindi pages share one container.
+GTM_HEAD = """<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-PLHHQSFT');</script>
+<!-- End Google Tag Manager -->"""
+
+GTM_BODY = """<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PLHHQSFT"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->"""
+
 # ---------------------------------------------------------------------------
 # Small helpers
 # ---------------------------------------------------------------------------
@@ -87,6 +104,35 @@ def switch_url(lang: str, page_key: str) -> str:
     prefix = "" if other == "en" else "hi/"
     base = prefix + PAGE_BY_KEY.get(page_key, "index.html")
     return base
+
+
+def maps_url(query: str) -> str:
+    """Public Google Maps search/directions link for an address or area."""
+    return "https://www.google.com/maps/search/?api=1&query=" + urllib.parse.quote_plus(
+        query + ", India"
+    )
+
+
+def area_slug(query: str) -> str:
+    """Stable, language-neutral anchor for an outreach area."""
+    return re.sub(r"[^a-z0-9]+", "-", query.split(",")[0].lower()).strip("-")
+
+
+def area_chips(lang: str, g: dict, cls: str = "") -> str:
+    """Linked location chips shared by the event, contact and footer sections."""
+    items = "".join(
+        f'<li id="{area_slug(query)}"><a class="area-chip" href="{maps_url(query)}" target="_blank" rel="noopener noreferrer" data-area="{e(label)}">{label}<span aria-hidden="true">↗</span></a></li>'
+        for label, query in g["areas"]
+    )
+    return f'<ul class="area-chips {cls}">{items}</ul>'
+
+
+def area_links(g: dict) -> str:
+    """Compact location links for the footer."""
+    return " · ".join(
+        f'<a href="{maps_url(query)}" target="_blank" rel="noopener noreferrer" data-area="{e(label)}">{label}</a>'
+        for label, query in g["areas"]
+    )
 
 
 def img(
@@ -213,11 +259,78 @@ def tel_href(number: str) -> str:
 
 def head(lang: str, page_key: str, title: str, description: str, g: dict) -> str:
     prefix = LANGS[lang]["prefix"]
+    area_names = [label for label, _ in g["areas"]]
+    schemas = [
+        {
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            "name": g["name"],
+            "url": SITE_URL,
+            "description": g["footer_about"],
+            "email": g["contact_email"],
+            "founder": {"@type": "Person", "name": g["founder_name"]},
+            "address": {
+                "@type": "PostalAddress",
+                "addressLocality": "Gurugram",
+                "addressRegion": "Haryana",
+                "addressCountry": "IN",
+            },
+            "areaServed": [
+                {"@type": "Place", "name": area} for area in area_names
+            ],
+            "sameAs": [g["instagram"], g["facebook"], g["youtube"]],
+        }
+    ]
+    if page_key == "home":
+        event = LANGS[lang]["content"].PAGES["home"]["event"]
+        schemas.append(
+            {
+                "@context": "https://schema.org",
+                "@type": "Event",
+                "name": event["schema_name"],
+                "description": event["schema_description"],
+                "startDate": event["start"],
+                "endDate": event["end"],
+                "eventStatus": "https://schema.org/EventScheduled",
+                "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+                "url": SITE_URL + "#katha",
+                "image": [SITE_URL + "assets/images/event-katha-1204.webp"],
+                "location": {
+                    "@type": "Place",
+                    "name": "Shree Krishna Mandir",
+                    "address": {
+                        "@type": "PostalAddress",
+                        "streetAddress": "Sector 10A",
+                        "addressLocality": "Gurugram",
+                        "addressRegion": "Haryana",
+                        "addressCountry": "IN",
+                    },
+                },
+                "performer": {"@type": "Person", "name": g["founder_name"]},
+                "organizer": {
+                    "@type": "Organization",
+                    "name": g["name"],
+                    "url": SITE_URL,
+                },
+                "areaServed": [
+                    {"@type": "Place", "name": area} for area in area_names
+                ],
+                "offers": {
+                    "@type": "Offer",
+                    "price": "0",
+                    "priceCurrency": "INR",
+                    "availability": "https://schema.org/InStock",
+                    "url": SITE_URL + "#katha",
+                },
+            }
+        )
+    schema_json = json.dumps(schemas, ensure_ascii=False)
     return f"""<!DOCTYPE html>
 <html lang="{LANGS[lang]['html_lang']}" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{GTM_HEAD}
 <title>{title}</title>
 <meta name="description" content="{e(description)}">
 <meta name="robots" content="index,follow">
@@ -237,18 +350,10 @@ def head(lang: str, page_key: str, title: str, description: str, g: dict) -> str
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Mukta:wght@300;400;500;600;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{prefix}assets/css/theme.css">
 <link rel="stylesheet" href="{prefix}assets/css/main.css">
-<script type="application/ld+json">{json.dumps({
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": g["name"],
-    "description": g["footer_about"],
-    "email": g["contact_email"],
-    "founder": {"@type": "Person", "name": g["founder_name"]},
-    "address": {"@type": "PostalAddress", "addressLocality": "Gurugram", "addressRegion": "Haryana", "addressCountry": "IN"},
-    "sameAs": [g["instagram"], g["facebook"], g["youtube"]],
-}, ensure_ascii=False)}</script>
+<script type="application/ld+json">{schema_json}</script>
 </head>
 <body>
+{GTM_BODY}
 <a class="skip-link" href="#main">Skip to content</a>
 """
 
@@ -390,6 +495,9 @@ def footer(lang: str, g: dict) -> str:
 <li><a href="{g['instagram']}" target="_blank" rel="noopener noreferrer">Instagram</a></li>
 </ul>
 </div>
+</div>
+<div class="container footer__areas">
+<span>{g['footer_areas_label']}</span> {area_links(g)}
 </div>
 <div class="container footer__bottom">
 <span>{g['footer_rights']}</span>
@@ -608,6 +716,7 @@ def event_section(lang: str, g: dict, event: dict) -> str:
         f'<a href="{tel_href(number)}">{number}</a>' for number in event["phones"]
     )
     poster_full = asset(lang, "assets/images/event-katha-1204.webp")
+    venue_url = maps_url(event["facts"][2][1])
     return f"""<section class="section event grain" id="katha">
 <div class="container event__grid">
 <div class="event__copy reveal">
@@ -631,6 +740,17 @@ def event_section(lang: str, g: dict, event: dict) -> str:
 <span class="event__date">{event['label']}</span>
 <figcaption>{event['facts'][2][1]}</figcaption>
 </figure>
+</div>
+<div class="container event__areas reveal">
+<div class="event__areas-head">
+<p class="eyebrow">{g['areas_eyebrow']}</p>
+<h3>{g['areas_title']}</h3>
+<p>{g['areas_body']}</p>
+</div>
+{area_chips(lang, g)}
+<div class="event__areas-link">
+<a class="link-arrow" href="{venue_url}" target="_blank" rel="noopener noreferrer">{g['venue_directions']}</a>
+</div>
 </div>
 </section>"""
 
@@ -1308,6 +1428,7 @@ def build_contact(lang: str) -> str:
     g = LANGS[lang]["content"].GLOBAL
     p = LANGS[lang]["content"].PAGES["contact"]
     details = p["details"]
+    venue_url = maps_url("Shree Krishna Mandir, Sector 10A, Gurugram, Haryana")
     rows = "".join(
         f'<div class="contact-detail"><dt>{label}</dt><dd>{value}<span>{note}</span></dd></div>'
         for label, value, note in details["items"]
@@ -1389,6 +1510,17 @@ def build_contact(lang: str) -> str:
 </div>
 {form(lang, g, 'contact', subjects[0], contact_fields, f['submit'], f['success'])}
 </div>
+</div>
+</section>
+
+<section class="section areas-section" id="areas">
+<div class="container">
+<div class="values__head reveal">
+<div><p class="eyebrow">{g['areas_eyebrow']}</p><h2>{g['areas_title']}</h2></div>
+<p class="body-copy">{g['areas_body']}</p>
+</div>
+{area_chips(lang, g, "area-chips--wide")}
+<div class="mosaic__link"><a class="link-arrow" href="{venue_url}" target="_blank" rel="noopener noreferrer">{g['venue_directions']}</a></div>
 </div>
 </section>
 

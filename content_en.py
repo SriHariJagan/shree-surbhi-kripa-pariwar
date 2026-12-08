@@ -87,6 +87,24 @@ GLOBAL = {
         "where": "Shree Krishna Mandir, Sector 10A, Gurugram",
         "cta": "Details",
     },
+    # Local outreach areas used on the event, contact and footer sections.
+    # Each entry is (display label, Google Maps query).
+    "areas_eyebrow": "Across Gurugram",
+    "areas_title": "Katha outreach, near you.",
+    "areas_body": "Our teams are carrying the Bhagwat Katha message across Gurugram. Find your area below, then get directions to the venue.",
+    "areas": [
+        ("Palam Vihar", "Palam Vihar, Gurugram, Haryana"),
+        ("Honda Chowk", "Honda Chowk, Gurugram, Haryana"),
+        ("Rajeev Chowk", "Rajeev Chowk, Gurugram, Haryana"),
+        ("Sector 89, Manesar", "Sector 89, Manesar, Gurugram, Haryana"),
+        ("Bus Stand Gurugram", "Gurugram Bus Stand, Gurugram, Haryana"),
+        ("Sector 29", "Sector 29, Gurugram, Haryana"),
+        ("Subhash Chowk", "Subhash Chowk, Gurugram, Haryana"),
+        ("IFFCO Chowk", "IFFCO Chowk, Gurugram, Haryana"),
+    ],
+    "areas_link": "Get directions",
+    "venue_directions": "Directions to Shree Krishna Mandir",
+    "footer_areas_label": "Reaching devotees in",
 }
 
 PAGES = {}
@@ -96,7 +114,7 @@ PAGES = {}
 # ---------------------------------------------------------------------------
 PAGES["home"] = {
     "meta_title": "Shree Surbhi Kripa Pariwar | Gau Seva in Gurugram",
-    "meta_desc": "Join Shree Surbhi Kripa Pariwar in daily Gau Seva, satsang and community care in Gurugram. Inspired by Gopremi Acharya Manish Hari Ji. Donate or volunteer today.",
+    "meta_desc": "Join Shree Surbhi Kripa Pariwar for daily Gau Seva, satsang and Bhagwat Katha in Gurugram — reaching Palam Vihar, IFFCO Chowk, Sector 29 and across the city. Donate or volunteer today.",
     "hero": {
         "eyebrow": "Shree Surbhi Kripa Pariwar <span class=\"eyebrow__sep\">·</span> Gurugram, Haryana",
         "title_1": "Cow service is",
@@ -312,6 +330,10 @@ PAGES["home"] = {
         "view_poster": "View full poster",
         "contact_label": "Event helpline",
         "phones": ["99113 47071"],
+        "schema_name": "Shrimad Bhagwat Katha 2026",
+        "schema_description": "Eight days of katha, bhakti and satsang with Gopremi Acharya Manish Hari Ji at Shree Krishna Mandir, Sector 10A, Gurugram.",
+        "start": "2026-12-12T14:00:00+05:30",
+        "end": "2026-12-19T17:00:00+05:30",
     },
 }
 
@@ -866,7 +888,7 @@ PAGES["donate"] = {
 # ---------------------------------------------------------------------------
 PAGES["contact"] = {
     "meta_title": "Contact Us | Shree Surbhi Kripa Pariwar, Gurugram",
-    "meta_desc": "Contact Shree Surbhi Kripa Pariwar in Gurugram for Gau Seva, donations, volunteering, gaushala visits, or invitations for Acharya Ji.",
+    "meta_desc": "Contact Shree Surbhi Kripa Pariwar in Gurugram for Gau Seva, Bhagwat Katha, donations, volunteering, gaushala visits, or invitations for Acharya Ji.",
     "hero": {
         "eyebrow": "Contact",
         "title": "Come, sit with us.",
