@@ -69,6 +69,9 @@ NAV_KEYS = ["about", "seva", "gallery", "press", "contact"]
 
 SITE_URL = "https://surbhikripapariwar.com/"
 
+# Official Google Maps short link for Shree Krishna Mandir, Sector 10A.
+VENUE_MAP_URL = "https://maps.app.goo.gl/3mWbUKyaemboJSJKA?g_st=aw"
+
 # Google Tag Manager container. The head/body snippets are injected into every
 # generated page so all English and Hindi pages share one container.
 GTM_HEAD = """<!-- Google Tag Manager -->
@@ -139,11 +142,9 @@ def page_url(lang: str, page_key: str) -> str:
     return SITE_URL + ("hi/" if lang == "hi" else "") + filename
 
 
-def maps_url(query: str) -> str:
-    """Public Google Maps search/directions link for an address or area."""
-    return "https://www.google.com/maps/search/?api=1&query=" + urllib.parse.quote_plus(
-        query + ", India"
-    )
+def maps_url(query: str = "") -> str:
+    """Official Google Maps pin for the mandir (single short link)."""
+    return VENUE_MAP_URL
 
 
 def whatsapp_share_url(text: str) -> str:
@@ -307,6 +308,7 @@ def head(lang: str, page_key: str, title: str, description: str, g: dict) -> str
             "url": SITE_URL,
             "description": g["footer_about"],
             "email": g["contact_email"],
+            "hasMap": VENUE_MAP_URL,
             "founder": {"@type": "Person", "name": g["founder_name"]},
             "address": {
                 "@type": "PostalAddress",
@@ -344,6 +346,7 @@ def head(lang: str, page_key: str, title: str, description: str, g: dict) -> str
                         "addressRegion": "Haryana",
                         "addressCountry": "IN",
                     },
+                    "hasMap": VENUE_MAP_URL,
                 },
                 "performer": {"@type": "Person", "name": g["founder_name"]},
                 "organizer": {
@@ -390,6 +393,7 @@ def head(lang: str, page_key: str, title: str, description: str, g: dict) -> str
                         "addressRegion": "Haryana",
                         "addressCountry": "IN",
                     },
+                    "hasMap": VENUE_MAP_URL,
                 },
                 "performer": {"@type": "Person", "name": g["founder_name"]},
                 "organizer": {

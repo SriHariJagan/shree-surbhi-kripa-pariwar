@@ -52,7 +52,7 @@
       track("whatsapp_click", { area: area, page: window.location.pathname });
     } else if (href.indexOf("upi:") === 0) {
       track("donate_click", { method: "upi", page: window.location.pathname });
-    } else if (href.indexOf("google.com/maps") !== -1) {
+    } else if (href.indexOf("google.com/maps") !== -1 || href.indexOf("maps.app.goo.gl") !== -1 || href.indexOf("goo.gl/maps") !== -1) {
       track("directions_click", { area: area, page: window.location.pathname });
     } else if (href.indexOf("youtube.com") !== -1 || href.indexOf("instagram.com") !== -1 || href.indexOf("facebook.com") !== -1) {
       track("social_click", {
