@@ -14,6 +14,7 @@ in assets/css/theme.css. Edit those, then run this file again.
 from __future__ import annotations
 
 import html
+import hashlib
 import json
 import re
 import urllib.parse
@@ -102,7 +103,26 @@ def href(lang: str, key: str) -> str:
 
 
 def asset(lang: str, path: str) -> str:
-    return LANGS[lang]["prefix"] + path
+    """Prefix an asset path and append a content hash so caches invalidate."""
+    return LANGS[lang]["prefix"] + path + "?v=" + asset_version(path)
+
+
+_ASSET_VERSIONS: dict[str, str] = {}
+
+
+def asset_version(path: str) -> str:
+    """Short content hash for a file, cached for the build run."""
+    cached = _ASSET_VERSIONS.get(path)
+    if cached is None:
+        file = ROOT / path
+        cached = hashlib.md5(file.read_bytes()).hexdigest()[:8] if file.exists() else "0"
+        _ASSET_VERSIONS[path] = cached
+    return cached
+
+
+def abs_asset(path: str) -> str:
+    """Absolute asset URL with cache-busting hash."""
+    return SITE_URL + path + "?v=" + asset_version(path)
 
 
 def switch_url(lang: str, page_key: str) -> str:
@@ -313,7 +333,7 @@ def head(lang: str, page_key: str, title: str, description: str, g: dict) -> str
                 "eventStatus": "https://schema.org/EventScheduled",
                 "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
                 "url": SITE_URL + "#katha",
-                "image": [SITE_URL + "assets/images/event-katha-1204.webp"],
+                "image": [abs_asset("assets/images/event-katha-1204.webp")],
                 "location": {
                     "@type": "Place",
                     "name": "Shree Krishna Mandir",
@@ -359,7 +379,7 @@ def head(lang: str, page_key: str, title: str, description: str, g: dict) -> str
                 "eventStatus": "https://schema.org/EventScheduled",
                 "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
                 "url": canonical,
-                "image": [SITE_URL + "assets/images/event-katha-1204.webp"],
+                "image": [abs_asset("assets/images/event-katha-1204.webp")],
                 "location": {
                     "@type": "Place",
                     "name": "Shree Krishna Mandir",
@@ -432,7 +452,7 @@ def head(lang: str, page_key: str, title: str, description: str, g: dict) -> str
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(description)}">
 <meta property="og:url" content="{canonical}">
-<meta property="og:image" content="{SITE_URL}assets/images/event-katha-1204.webp">
+<meta property="og:image" content="{abs_asset('assets/images/event-katha-1204.webp')}">
 <meta property="og:locale" content="{LANGS[lang]['locale']}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{prefix}assets/brand/favicon.ico" sizes="any">
@@ -442,8 +462,8 @@ def head(lang: str, page_key: str, title: str, description: str, g: dict) -> str
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Mukta:wght@300;400;500;600;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{prefix}assets/css/theme.css">
-<link rel="stylesheet" href="{prefix}assets/css/main.css">
+<link rel="stylesheet" href="{asset(lang, 'assets/css/theme.css')}">
+<link rel="stylesheet" href="{asset(lang, 'assets/css/main.css')}">
 <script type="application/ld+json">{schema_json}</script>
 </head>
 <body>
@@ -611,7 +631,6 @@ def shell(
     extra: str = "",
 ) -> str:
     g = LANGS[lang]["content"].GLOBAL
-    prefix = LANGS[lang]["prefix"]
     return "".join(
         [
             head(lang, page_key, title, description, g),
@@ -624,7 +643,7 @@ def shell(
             "</main>",
             footer(lang, g),
             extra,
-            f'<script src="{prefix}assets/js/site.js" defer></script>',
+            f'<script src="{asset(lang, "assets/js/site.js")}" defer></script>',
             "</body></html>",
         ]
     )
