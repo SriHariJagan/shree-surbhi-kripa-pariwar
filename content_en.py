@@ -348,7 +348,7 @@ PAGES["home"] = {
         "poster_alt": "Poster for Shrimad Bhagwat Katha from 12 to 18 December 2026 at Shree Krishna Mandir, Sector 10A, Gurugram.",
         "view_poster": "View full poster",
         "contact_label": "Event helpline",
-        "phones": ["99113 47071"],
+        "phones": ["99581 08003"],
         "schema_name": "Shrimad Bhagwat Katha 2026",
         "schema_description": "Seven days of katha, bhakti and satsang with Gopremi Acharya Manish Hari Ji at Shree Krishna Mandir, Sector 10A, Gurugram.",
         "start": "2026-12-12T14:00:00+05:30",
@@ -922,7 +922,7 @@ PAGES["contact"] = {
         "items": [
             ("Visit", "Gurugram, Haryana, India", "Exact location shared on request"),
             ("Write", '<a href="mailto:shreesurbhikripapariwar@gmail.com">shreesurbhikripapariwar@gmail.com</a>', "We reply as soon as we can"),
-            ("Call / WhatsApp", '<a href="tel:+919911347071">99113 47071</a>', "Event helpline · Bhagwat Katha 2026"),
+            ("Call / WhatsApp", '<a href="tel:+919958108003">99581 08003</a>', "Event helpline · Bhagwat Katha 2026"),
             ("Hours", "Mon–Sun · 7:00 AM – 6:00 PM", "Visits by appointment"),
         ],
         "social_label": "Follow",

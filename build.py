@@ -285,11 +285,16 @@ def copy_button(value: str, label: str, copied: str, cls: str = "copy-btn") -> s
     )
 
 
-def tel_href(number: str) -> str:
+def e164(number: str) -> str:
+    """Normalise an Indian phone number to E.164 (e.g. +919958108003)."""
     digits = re.sub(r"\D", "", number)
     if len(digits) == 10:
         digits = "91" + digits
-    return "tel:+" + digits
+    return "+" + digits
+
+
+def tel_href(number: str) -> str:
+    return "tel:" + e164(number)
 
 
 # ---------------------------------------------------------------------------
@@ -300,6 +305,7 @@ def tel_href(number: str) -> str:
 def head(lang: str, page_key: str, title: str, description: str, g: dict) -> str:
     prefix = LANGS[lang]["prefix"]
     area_names = [label for label, _ in g["areas"]]
+    telephone = e164(LANGS[lang]["content"].PAGES["home"]["event"]["phones"][0])
     schemas = [
         {
             "@context": "https://schema.org",
@@ -309,6 +315,7 @@ def head(lang: str, page_key: str, title: str, description: str, g: dict) -> str
             "description": g["footer_about"],
             "email": g["contact_email"],
             "hasMap": VENUE_MAP_URL,
+            "telephone": telephone,
             "founder": {"@type": "Person", "name": g["founder_name"]},
             "address": {
                 "@type": "PostalAddress",
@@ -347,6 +354,7 @@ def head(lang: str, page_key: str, title: str, description: str, g: dict) -> str
                         "addressCountry": "IN",
                     },
                     "hasMap": VENUE_MAP_URL,
+                    "telephone": telephone,
                 },
                 "performer": {"@type": "Person", "name": g["founder_name"]},
                 "organizer": {
@@ -394,6 +402,7 @@ def head(lang: str, page_key: str, title: str, description: str, g: dict) -> str
                         "addressCountry": "IN",
                     },
                     "hasMap": VENUE_MAP_URL,
+                    "telephone": telephone,
                 },
                 "performer": {"@type": "Person", "name": g["founder_name"]},
                 "organizer": {
