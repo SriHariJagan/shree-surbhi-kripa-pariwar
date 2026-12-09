@@ -22,6 +22,14 @@ from pathlib import Path
 
 import content_en
 import content_hi
+import content_legal_en
+import content_legal_hi
+
+# Legal copy lives in dedicated modules; merge it in so both languages share
+# the same structure and the validator sees every page.
+for _content, _legal in ((content_en, content_legal_en), (content_hi, content_legal_hi)):
+    _content.GLOBAL.update(_legal.GLOBAL_EXTRA)
+    _content.PAGES.update(_legal.PAGES_EXTRA)
 
 ROOT = Path(__file__).resolve().parent
 MANIFEST = json.loads((ROOT / "assets" / "images" / "manifest.json").read_text(encoding="utf-8"))
@@ -34,6 +42,9 @@ PAGE_FILES = [
     ("press", "press.html"),
     ("donate", "donate.html"),
     ("contact", "contact.html"),
+    ("terms", "terms.html"),
+    ("privacy", "privacy.html"),
+    ("refunds", "refund-policy.html"),
 ]
 
 # One local landing page per Gurugram outreach area, in both languages.
@@ -628,6 +639,11 @@ def footer(lang: str, g: dict) -> str:
 </div>
 <div class="container footer__bottom">
 <span>{g['footer_rights']}</span>
+<nav class="footer__legal" aria-label="{e(g['legal_label'])}">
+<a href="{href(lang, 'terms')}">{g['footer_terms']}</a>
+<a href="{href(lang, 'privacy')}">{g['footer_privacy']}</a>
+<a href="{href(lang, 'refunds')}">{g['footer_refunds']}</a>
+</nav>
 <span>{g['footer_made']}</span>
 </div>
 <div class="footer__watermark" aria-hidden="true"><span>गौ सेवा</span></div>
@@ -807,6 +823,7 @@ def form(lang: str, g: dict, kind: str, subject: str, fields: list[str], submit:
 {hidden_html}
 {fields_html}
 <label class="form__consent"><input type="checkbox" name="Consent" required><span>{g['form_consent']}</span></label>
+<p class="form__privacy"><a href="{href(lang, 'privacy')}">{g['footer_privacy']}</a></p>
 <p class="form__hint">{g['form_required_note']}</p>
 <div class="form__actions"><button class="btn btn--dark" type="submit">{submit} <span class="btn__arrow" aria-hidden="true">→</span></button></div>
 <div class="form__success" data-success role="status">{success}</div>
@@ -1532,6 +1549,8 @@ def build_donate(lang: str) -> str:
 <h3 style="font-size:var(--step-2);color:var(--color-maroon)">{p['promise']['title']}</h3>
 <ul class="checklist" style="margin-top:18px">{promise}</ul>
 </div>
+
+<p class="legal-inline">{g['legal_note']} <a href="{href(lang, 'terms')}">{g['footer_terms']}</a> · <a href="{href(lang, 'privacy')}">{g['footer_privacy']}</a> · <a href="{href(lang, 'refunds')}">{g['footer_refunds']}</a>{g['legal_note_end']}</p>
 </div>
 </section>
 
@@ -1777,6 +1796,56 @@ def build_location(lang: str, slug: str) -> str:
     return shell(lang, page_key, loc["meta_title"], loc["meta_desc"], body)
 
 
+def build_legal(lang: str, page_key: str) -> str:
+    """Render a policy page (terms, privacy or refunds) from content blocks."""
+    g = LANGS[lang]["content"].GLOBAL
+    p = LANGS[lang]["content"].PAGES[page_key]
+    phone = LANGS[lang]["content"].PAGES["home"]["event"]["phones"][0]
+
+    def fill(text: str) -> str:
+        return text.format(email=g["contact_email"], phone=phone)
+
+    blocks = []
+    for block in p["sections"]:
+        paras = "".join(f'<p class="legal__p">{fill(para)}</p>' for para in block.get("body", []))
+        listing = ""
+        if block.get("items"):
+            listing = '<ul class="legal__list">' + "".join(
+                f"<li>{fill(item)}</li>" for item in block["items"]
+            ) + "</ul>"
+        blocks.append(
+            f'<section class="legal__block"><h2>{fill(block["title"])}</h2>{paras}{listing}</section>'
+        )
+
+    body = f"""
+<section class="page-hero grain">
+<div class="container--narrow legal-hero">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<a href="{href(lang, 'home')}">{g['nav']['home']}</a><span aria-hidden="true">/</span><span aria-current="page">{p['hero']['title']}</span>
+</nav>
+<p class="eyebrow eyebrow--light">{p['hero']['eyebrow']}</p>
+<h1 class="legal-hero__title">{p['hero']['title']}</h1>
+<p class="page-hero__lede">{p['hero']['sub']}</p>
+<p class="legal-hero__meta">{g['legal_updated']}</p>
+</div>
+</section>
+
+<section class="section legal-body">
+<div class="container--narrow legal">
+<p class="legal__intro">{fill(p['intro'])}</p>
+{"".join(blocks)}
+<div class="legal__contact">
+<h2>{g['legal_contact_head']}</h2>
+<p class="legal__p">{fill(g['legal_contact_body'])}</p>
+<p class="legal__p"><strong>{g['name']}</strong><br>{g['location_page']['venue']}<br>
+<a href="mailto:{g['contact_email']}">{g['contact_email']}</a> · <a href="{tel_href(phone)}">{phone}</a></p>
+</div>
+</div>
+</section>
+"""
+    return shell(lang, page_key, p["meta_title"], p["meta_desc"], body)
+
+
 BUILDERS = {
     "home": build_home,
     "about": build_about,
@@ -1785,6 +1854,9 @@ BUILDERS = {
     "press": build_press,
     "donate": build_donate,
     "contact": build_contact,
+    "terms": lambda lang: build_legal(lang, "terms"),
+    "privacy": lambda lang: build_legal(lang, "privacy"),
+    "refunds": lambda lang: build_legal(lang, "refunds"),
 }
 
 
