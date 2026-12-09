@@ -36,7 +36,7 @@ PAGES_EXTRA["terms"] = {
         {
             "title": "1. Who we are",
             "body": [
-                "Shree Surbhi Kripa Pariwar (“the Pariwar”, “we”, “us”) is a devotee-led community based at Shree Krishna Mandir, Sector 10A, Gurugram, Haryana 122001, India. Our work includes Gau Seva, satsang, sanskriti and community care.",
+                "Shree Surbhi Kripa Pariwar is a devotee-led community based at Shree Krishna Mandir, Sector 10A, Gurugram, Haryana 122001, India. Our work includes Gau Seva, satsang, sanskriti and community care.",
                 "You can reach us at {email} or on {phone}.",
             ],
         },
