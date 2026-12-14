@@ -1,0 +1,6 @@
+{
+  "name": "Shree Surbhi Kripa Pariwar",
+  "description": "Bilingual (English / Hindi) website for Shree Surbhi Kripa Pariwar — daily Gau Seva, satsang, and Shrimad Bhagwat Katha in Gurugram.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
