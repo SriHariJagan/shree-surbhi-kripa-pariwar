@@ -519,7 +519,11 @@
       var frame = createEl("div", "hero-katha__frame");
       var frameInner = createEl("div", "hero-katha__frame-inner");
       var iframe = document.createElement("iframe");
-      iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(videoId) + "?rel=0";
+      var embedParams = "rel=0&playsinline=1";
+      if (/^https?:$/.test(window.location.protocol)) {
+        embedParams += "&origin=" + encodeURIComponent(window.location.origin);
+      }
+      iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(videoId) + "?" + embedParams;
       iframe.title = copy.title || "Shrimad Bhagwat Katha Live Stream";
       iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
       iframe.setAttribute("allowfullscreen", "");
