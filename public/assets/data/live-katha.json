@@ -1,0 +1,28 @@
+{
+  "mode": "live",
+  "youtubeUrl": "https://www.youtube.com/live/oAj72FVWEsM",
+  "youtubeVideoId": "oAj72FVWEsM",
+  "en": {
+    "eyebrow": "Shrimad Bhagwat Katha · Live Broadcast",
+    "title": "Shrimad Bhagwat Katha",
+    "subtitle": "Live from Shree Krishna Mandir",
+    "description": "Join Gopremi Acharya Manish Hari Ji live for seven days of katha, bhakti, and satsang — streaming directly from Sector 10A, Gurugram.",
+    "dates": "12 – 18 December 2026",
+    "timings": "2:00 PM – 5:00 PM daily",
+    "venue": "Shree Krishna Mandir, Sector 10A, Gurugram",
+    "ctaPrimaryLabel": "Support Gau Seva",
+    "ctaSecondaryLabel": "Watch on YouTube"
+  },
+  "hi": {
+    "eyebrow": "श्रीमद् भागवत कथा · सीधा प्रसारण",
+    "title": "श्रीमद् भागवत कथा",
+    "subtitle": "श्री कृष्ण मंदिर से सीधा प्रसारण",
+    "description": "गोप्रेमी आचार्य मनीष हरि जी के सान्निध्य में सात दिवसीय कथा, भक्ति और सत्संग का सीधा प्रसारण — सेक्टर-10ए, गुरुग्राम से।",
+    "dates": "12 – 18 दिसंबर 2026",
+    "timings": "प्रतिदिन दोपहर 2:00 – सायं 5:00",
+    "venue": "श्री कृष्ण मंदिर, सेक्टर-10ए, गुरुग्राम",
+    "ctaPrimaryLabel": "गौ सेवा में सहयोग करें",
+    "ctaSecondaryLabel": "यूट्यूब पर देखें"
+  },
+  "updatedAt": "2026-12-14T00:00:00.000Z"
+}
