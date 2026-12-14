@@ -2937,22 +2937,32 @@ html[lang="hi"] .hero-katha__fact dt {
 }
 .hero-katha__caption {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  row-gap: 4px;
   margin-top: 12px;
-  font-size: 0.64rem;
+  /* Capped so browser/OS text scaling cannot inflate this metadata line
+     past the player width. */
+  font-size: min(0.64rem, 11px);
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--color-paper-raised) 66%, transparent);
+}
+/* Wraps rather than colliding when the column is narrow or the browser
+   inflates small text (minimum-font-size, zoom, older flex gap support). */
+.hero-katha__venue {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin-right: 18px;
 }
 html[lang="hi"] .hero-katha__caption {
   font-family: var(--font-hindi);
   letter-spacing: 0.02em;
   text-transform: none;
-  font-size: 0.76rem;
+  font-size: min(0.76rem, 12.5px);
 }
 .hero-katha__yt-link {
+  margin-left: auto;
   color: var(--color-gold-soft);
   text-decoration: underline;
   text-underline-offset: 4px;

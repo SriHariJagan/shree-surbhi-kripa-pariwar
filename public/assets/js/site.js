@@ -530,7 +530,7 @@
       right.appendChild(frame);
 
       var caption = createEl("div", "hero-katha__caption");
-      caption.appendChild(createEl("span", "", copy.venue || "Gurugram, Haryana"));
+      caption.appendChild(createEl("span", "hero-katha__venue", copy.venue || "Gurugram, Haryana"));
       var captionLink = createEl("a", "hero-katha__yt-link", lang === "hi" ? "यूट्यूब पर खोलें ↗" : "Open on YouTube ↗");
       captionLink.href = ytUrl;
       captionLink.target = "_blank";
